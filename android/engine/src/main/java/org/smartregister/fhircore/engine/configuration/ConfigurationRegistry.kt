@@ -458,9 +458,9 @@ constructor(
       Timber.d("Skipping remote config fetch - no app ID is set")
       return
     }
-    if (appId.endsWith(DEBUG_SUFFIX, ignoreCase = true)) {
+    if (BuildConfig.DEBUG && appId.endsWith(DEBUG_SUFFIX, ignoreCase = true)) {
       Timber.d(
-        "Skipping remote config fetch - app ID '$appId' has /debug suffix, using local assets",
+        "Skipping remote config fetch - app ID '$appId' has /debug suffix on a debug build, using local assets",
       )
       return
     }
