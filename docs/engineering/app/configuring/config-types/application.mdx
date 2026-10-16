@@ -24,7 +24,7 @@ The `logGpsLocation` config takes in a list of `LocationLogOptions` to toggle wh
     ],
     "useDarkTheme": false,
     "syncInterval": 15,
-    "syncStrategies": [
+    "syncStrategy": [
         "Location",
         "Organization",
         "CareTeam",
@@ -50,8 +50,18 @@ The `logGpsLocation` config takes in a list of `LocationLogOptions` to toggle wh
             "QuestionnaireResponse"
         ]
     },
-    "logGpsLocations": [
+    "logGpsLocation": [
         "QUESTIONNAIRE"
+    ],
+    "codingSystems": [
+        {
+            "coding": {
+                "system": "https://smartregister.org/location-linkage-code-system",
+                "code": "location-linkage",
+                "display": "Location Linkage Code System"
+            },
+            "usage": "LOCATION_LINKAGE"
+        }
     ]
 }
 ```
@@ -65,11 +75,11 @@ The `logGpsLocation` config takes in a list of `LocationLogOptions` to toggle wh
 `appId` | Unique identifier for the application | Yes | |
 `configType` | Type of configuration | Yes |  `application` |
 `appTitle` | Name of the application displayed on side menu (drawer) | No | `""` |
-`remoteSyncPageSize` | Sync batch size | Yes | `100` |
+`remoteSyncPageSize` | Sync batch size | Yes | `1000` |
 `languages` | Supported languages | Yes  | `['en']` |
 `useDarkTheme` | Indicate whether to apply dark theme | Yes | `false` |
-`syncInterval` | Configuration duration for periodic sync | Yes | `30` |
-`syncStrategies` | Tag every resource with the values for the resource types indicated here | Yes | `emptyList()` |
+`syncInterval` | Configuration duration for periodic sync | Yes | `15` |
+`syncStrategy` | Tag every resource with the values for the resource types indicated here | Yes | `emptyList()` |
 `loginConfig.showLogo` | Display logo in login page | Yes | `true` |
 `loginConfig.enablePin` | Request user for pin after login; to be used for subsequent logins | No | `false` |
 `loginConfig.logoHeight` | Set the maximum height a logo can have | No | `120` |
@@ -88,3 +98,4 @@ The `logGpsLocation` config takes in a list of `LocationLogOptions` to toggle wh
 `logGpsLocation` | A list of `LocationLogOptions` to toggle whether to capture GPS coordinates | Yes | emptyList() |
 `usePractitionerAssignedLocationOnSync` | If `true`, default to using logged in practitioner's location | Yes | `true` |
 `navigationStartDestination` | Set the defualt start destination for the navigation graph (supported options includes: REGISTER and MAP) | Yes | 'REGISTER` |
+`codingSystems` | A list of `CodingSystemConfig` entries, each pairing a `coding` (system, code, display) with a `usage`, used to resolve special coding systems in the app. The `LOCATION_LINKAGE` usage identifies the code for the List resource that links FHIR resources to a Location | No | `emptyList()` |

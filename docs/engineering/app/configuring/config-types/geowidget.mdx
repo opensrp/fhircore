@@ -17,7 +17,6 @@ There can be multiple instances of this configuration type in the application; e
     "appId": "map",
     "id": "householdRegistrationMap",
     "configType": "geoWidget",
-    "profileId": "householdProfile",
     "registrationQuestionnaire": {
         "id": "82952-geowidget",
         "title": "{{add.family}}",
@@ -25,6 +24,58 @@ There can be multiple instances of this configuration type in the application; e
         "setPractitionerDetails": true,
         "setOrganizationDetails": true
     },
+    "topScreenSection": {
+        "title": "All Families",
+        "searchBar": {
+            "visible": true,
+            "display": "Search name or ID",
+            "computedRules": ["familyName", "familyId"]
+        }
+    },
+    "mapLayers": [
+        { "layer": "STREET", "active": true },
+        { "layer": "SATELLITE", "active": false }
+    ],
+    "showLocation": true,
+    "showPlaneSwitcher": true,
+    "showAddLocation": true,
+    "resourceConfig": {
+        "baseResource": { "resource": "Location" },
+        "relatedResources": [
+            {
+                "resource": "Group",
+                "searchParameter": "location",
+                "isRevInclude": true
+            }
+        ]
+    },
+    "servicePointConfig": {
+        "rules": [
+            {
+                "name": "familyName",
+                "condition": "true",
+                "actions": ["data.put('familyName', location.name)"]
+            }
+        ],
+        "servicePointProperties": {
+            "name": "@{familyName}"
+        }
+    },
+    "summaryBottomSheetConfig": {
+        "views": []
+    },
+    "actions": [
+        {
+            "trigger": "ON_CLICK",
+            "workflow": "LAUNCH_PROFILE",
+            "id": "householdProfile"
+        }
+    ],
+    "noResults": {
+        "title": "No locations found",
+        "message": "Sorry, no locations have been mapped yet"
+    },
+    "filterDataByRelatedEntityLocation": true,
     "filterDataByLocationLineage": true
 }
 ```
@@ -36,6 +87,23 @@ There can be multiple instances of this configuration type in the application; e
 appId | Unique identifier for the application | Yes | |
 configType | Type of configuration | Yes |  `geoWidget` |
 id | A unique identifier for this multi-config type | Yes | |
-profileId | The identifier for the profile to be opened when a point on the map (representing a household) is clicked | Yes | |
+topScreenSection | Configuration for the top screen section that renders the search bar, title and menu icons above the map | No | |
 registrationQuestionnaire | Configuration for the register questionnaire | Yes | |
-filterDataByLocationLineage | Fetch locations to load on the map using lineage location tags | No | false |
+mapLayers | List of map base layers that can be shown. Each entry sets a `layer` and whether it is `active`. Supported layer values are `STREET`, `SATELLITE` and `STREET_SATELLITE` | No | `[{"layer": "STREET", "active": true}]` |
+showLocation | Whether to show the current device location on the map | No | `false` |
+showPlaneSwitcher | Whether to show the control that switches between the configured map layers | No | `false` |
+showAddLocation | Whether to show the button that lets the user add a new location | No | `false` |
+resourceConfig | Defines the FHIR base resource and related resources loaded to render points on the map | Yes | |
+servicePointConfig | Configuration that maps loaded resource data into the service point properties shown on the map | Yes | |
+summaryBottomSheetConfig | Configuration for the bottom sheet shown when a service point on the map is tapped | No | |
+actions | List of actions triggered from the geo widget, for example opening a profile when a map point is clicked | No | `[]` |
+noResults | Configuration for the message shown when no locations are available to display | No | |
+filterDataByRelatedEntityLocation | Whether to fetch and filter the map data using the related entity location of the logged in user | No | |
+filterDataByLocationLineage | Fetch locations to load on the map using lineage location tags | No | |
+
+### servicePointConfig properties
+
+|Property | Description | Required | Default |
+|--|--|:--:|:--:|
+rules | Rules used to compute the values referenced by `servicePointProperties` | No | `[]` |
+servicePointProperties | Map of service point property names to values or computed rule outputs used to render each point on the map | No | `{}` |

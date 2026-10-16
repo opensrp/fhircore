@@ -1,5 +1,9 @@
 # Working in debug mode
 
+:::note
+Loading configurations and resources from the bundled assets is available on debug builds only. The application setting screen accepts the `appId/debug` suffix only when the build is a debug build, and a release build always fetches configurations from the server. Use this workflow for local testing rather than production.
+:::
+
 If you want to test local configurations or running debug application flavours you can do the following
 * Copy app configurations into assets/configs folder.
 * Rename the folder you copied to your appId name. Ensure the folder consists of the following sub-directories and files

@@ -18,6 +18,9 @@ One application can have multiple configurations for measure report, each identi
     "configType": "measureReport",
     "registerId": "measureReport",
     "showFixedRangeSelection": false,
+    "startPeriod": "2023-01-01",
+    "showSubjectSelection": true,
+    "scheduledGenerationDuration": "PT8H",
     "reports": [
         {
             "id": "1",
@@ -42,3 +45,6 @@ One application can have multiple configurations for measure report, each identi
 appId | Unique identifier for the application | Yes | |
 configType | Type of configuration | Yes |  `measureReport` |
 showFixedRangeSelection | Allow users to dynamically select date ranges for report generation  | No | false  |
+startPeriod | Earliest date shown in the list of selectable report months. This value cannot be null | No | `2023-01-01` |
+showSubjectSelection | Allow users to pick a specific subject before generating a report | No | null |
+scheduledGenerationDuration | ISO 8601 duration string that schedules periodic background generation of this report. When omitted, no periodic generation is scheduled | No | null |
