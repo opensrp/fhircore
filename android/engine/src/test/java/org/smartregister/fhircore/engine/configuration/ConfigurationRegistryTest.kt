@@ -31,7 +31,9 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
 import io.mockk.spyk
 import java.util.Date
 import javax.inject.Inject
@@ -154,6 +156,16 @@ class ConfigurationRegistryTest : RobolectricTest() {
     assertNotNull(resource)
     assertEquals("Bwana.", resource?.getString("name.title"))
     assertEquals("Kijana", resource?.getString("gender.male"))
+  }
+
+  @Test
+  fun testRetrieveResourceBundleConfigurationResolvesRawUnderscoreKey() {
+    configRegistry.configsJsonMap["strings"] = "name.title=Mr.\n" + "gender.male=Male"
+    configRegistry.configsJsonMap["strings_fr"] = "name.title=M.\n" + "gender.male=Homme"
+    val resource = configRegistry.retrieveResourceBundleConfiguration("strings_fr")
+    assertNotNull(resource)
+    assertEquals("M.", resource?.getString("name.title"))
+    assertEquals("Homme", resource?.getString("gender.male"))
   }
 
   @Test
@@ -1097,6 +1109,15 @@ class ConfigurationRegistryTest : RobolectricTest() {
   }
 
   @Test
+  fun testPopulateConfigurationsMapHandlesDirectoryNamedLikeFileExtension() = runTest {
+    val appId = "dirext"
+
+    configRegistry.populateConfigurationsMap(context, Composition(), true, appId) {}
+
+    assertTrue(configRegistry.configsJsonMap.containsKey("sample"))
+  }
+
+  @Test
   fun testPopulateConfigurationsMapWithNeitherFocusNorEntry() = runTest {
     val composition = Composition()
 
@@ -1305,4 +1326,77 @@ class ConfigurationRegistryTest : RobolectricTest() {
     val savedTimestamp = configRegistry.sharedPreferencesHelper.read(expectedKey, "")
     assertFalse(savedTimestamp.isNullOrEmpty())
   }
+
+  @Test
+  fun `fetchNonWorkflowConfigResources() should skip remote fetch when appId has debug suffix`() =
+    runTest {
+      val appId = "echis/debug"
+      sharedPreferencesHelper.write(SharedPreferenceKey.APP_ID.name, appId)
+      val spyConfigRegistry = spyk(configRegistry)
+
+      spyConfigRegistry.fetchNonWorkflowConfigResources()
+
+      coVerify(exactly = 0) { spyConfigRegistry.fetchRemoteCompositionByAppId(any()) }
+      assertTrue(spyConfigRegistry.configCacheMap.isEmpty())
+    }
+
+  @Test
+  fun `fetchNonWorkflowConfigResources() should skip remote fetch when appId has DEBUG suffix uppercase`() =
+    runTest {
+      val appId = "echis/DEBUG"
+      sharedPreferencesHelper.write(SharedPreferenceKey.APP_ID.name, appId)
+      val spyConfigRegistry = spyk(configRegistry)
+
+      spyConfigRegistry.fetchNonWorkflowConfigResources()
+
+      coVerify(exactly = 0) { spyConfigRegistry.fetchRemoteCompositionByAppId(any()) }
+    }
+
+  @Test
+  fun `fetchNonWorkflowConfigResources() should fetch from remote when appId has no debug suffix`() =
+    runTest {
+      val appId = "echis"
+      sharedPreferencesHelper.write(SharedPreferenceKey.APP_ID.name, appId)
+      val spyConfigRegistry = spyk(configRegistry)
+
+      val composition = Composition().apply { identifier = Identifier().setValue(appId) }
+      coEvery { spyConfigRegistry.fetchRemoteCompositionByAppId(appId) } returns composition
+      coEvery { spyConfigRegistry.addOrUpdate(any()) } just runs
+
+      spyConfigRegistry.fetchNonWorkflowConfigResources()
+
+      coVerify { spyConfigRegistry.fetchRemoteCompositionByAppId(appId) }
+    }
+
+  @Test
+  fun `fetchNonWorkflowConfigResources() should skip when appId is null`() = runTest {
+    sharedPreferencesHelper.write(SharedPreferenceKey.APP_ID.name, null)
+    val spyConfigRegistry = spyk(configRegistry)
+
+    spyConfigRegistry.fetchNonWorkflowConfigResources()
+
+    coVerify(exactly = 0) { spyConfigRegistry.fetchRemoteCompositionByAppId(any()) }
+  }
+
+  @Test
+  fun `fetchNonWorkflowConfigResources() should skip when appId is empty`() = runTest {
+    sharedPreferencesHelper.write(SharedPreferenceKey.APP_ID.name, "")
+    val spyConfigRegistry = spyk(configRegistry)
+
+    spyConfigRegistry.fetchNonWorkflowConfigResources()
+
+    coVerify(exactly = 0) { spyConfigRegistry.fetchRemoteCompositionByAppId(any()) }
+  }
+
+  @Test
+  fun `fetchNonWorkflowConfigResources() should handle appId with whitespace and debug suffix`() =
+    runTest {
+      val appId = "  echis/debug  "
+      sharedPreferencesHelper.write(SharedPreferenceKey.APP_ID.name, appId)
+      val spyConfigRegistry = spyk(configRegistry)
+
+      spyConfigRegistry.fetchNonWorkflowConfigResources()
+
+      coVerify(exactly = 0) { spyConfigRegistry.fetchRemoteCompositionByAppId(any()) }
+    }
 }

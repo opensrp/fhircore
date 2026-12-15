@@ -8,6 +8,9 @@ On FHIR Core, we have three categories of entities that need localization:
 
 ## Application localization
 
+### Selected in-app language
+FHIR Core renders the app config strings, the FHIR content translations, and the Structured Data Capture form validation messages in the language the user selects inside the app rather than the device language. The selected language is stored under the `LANG` preference and applied as the application locale on startup through `AppCompatDelegate`, so a form shown in French also reports its validation errors in French. Changing the language from the app settings updates the locale used for every configuration lookup and for form validation.
+
 ### Android views
  The translations for these are found in the android app's `res/values/strings-*.xml` files. These need to follow the [android developer guidelines](https://developer.android.com/guide/topics/resources/localization]).
 As an example, for an app with English and French translations, the folder will contain `res/values/strings.xml`, the default english file and `res/values/strings-fr.xml` for the corresponding French translations.

@@ -98,7 +98,9 @@ constructor(
     val appId = appId.value?.trim()
     if (!appId.isNullOrEmpty()) {
       when {
-        sharedPreferencesHelper.hasDebugSuffix() -> loadConfigurations(context)
+        QuestBuildConfig.DEBUG &&
+          appId.endsWith(ConfigurationRegistry.DEBUG_SUFFIX, ignoreCase = true) ->
+          loadConfigurations(context)
         else -> fetchRemoteConfigurations(appId, context)
       }
     }
