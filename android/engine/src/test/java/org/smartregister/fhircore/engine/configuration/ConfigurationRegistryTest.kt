@@ -1305,4 +1305,91 @@ class ConfigurationRegistryTest : RobolectricTest() {
     val savedTimestamp = configRegistry.sharedPreferencesHelper.read(expectedKey, "")
     assertFalse(savedTimestamp.isNullOrEmpty())
   }
+
+  @Test
+  fun testLoadResourceSearchParamsWithPositiveRemoteSyncPageSizeResolvesCountToIt() = runTest {
+    setUpCountSyncConfig(
+      applicationConfig =
+        """{"appId": "thisApp", "configType": "application", "remoteSyncPageSize": 20}""",
+    )
+
+    val (customParams, fhirParams) = configRegistry.loadResourceSearchParams()
+
+    assertEquals("20", fhirParams[ResourceType.Patient]?.get("_count"))
+    assertEquals("20", customParams["CustomResource"]?.get("_count"))
+  }
+
+  @Test
+  fun testLoadResourceSearchParamsWithMissingRemoteSyncPageSizeUsesDefaultCount() = runTest {
+    setUpCountSyncConfig(
+      applicationConfig = """{"appId": "thisApp", "configType": "application"}""",
+    )
+
+    val (customParams, fhirParams) = configRegistry.loadResourceSearchParams()
+
+    val defaultCount = ConfigurationRegistry.DEFAULT_COUNT.toString()
+    assertEquals(defaultCount, fhirParams[ResourceType.Patient]?.get("_count"))
+    assertEquals(defaultCount, customParams["CustomResource"]?.get("_count"))
+  }
+
+  @Test
+  fun testLoadResourceSearchParamsWithZeroRemoteSyncPageSizeUsesDefaultCount() = runTest {
+    setUpCountSyncConfig(
+      applicationConfig =
+        """{"appId": "thisApp", "configType": "application", "remoteSyncPageSize": 0}""",
+    )
+
+    val (customParams, fhirParams) = configRegistry.loadResourceSearchParams()
+
+    val defaultCount = ConfigurationRegistry.DEFAULT_COUNT.toString()
+    assertEquals(defaultCount, fhirParams[ResourceType.Patient]?.get("_count"))
+    assertEquals(defaultCount, customParams["CustomResource"]?.get("_count"))
+  }
+
+  @Test
+  fun testLoadResourceSearchParamsWithNegativeRemoteSyncPageSizeUsesDefaultCount() = runTest {
+    setUpCountSyncConfig(
+      applicationConfig =
+        """{"appId": "thisApp", "configType": "application", "remoteSyncPageSize": -1}""",
+    )
+
+    val (customParams, fhirParams) = configRegistry.loadResourceSearchParams()
+
+    val defaultCount = ConfigurationRegistry.DEFAULT_COUNT.toString()
+    assertEquals(defaultCount, fhirParams[ResourceType.Patient]?.get("_count"))
+    assertEquals(defaultCount, customParams["CustomResource"]?.get("_count"))
+  }
+
+  private fun setUpCountSyncConfig(applicationConfig: String) {
+    configRegistry.configsJsonMap[ConfigType.Application.name] = applicationConfig
+    configRegistry.configsJsonMap[ConfigType.Sync.name] =
+      """
+      {
+        "resourceType": "Parameters",
+        "parameter": [
+          {
+            "resource": {
+              "resourceType": "SearchParameter",
+              "name": "count",
+              "code": "_count",
+              "base": ["Patient"],
+              "type": "number",
+              "expression": "#count"
+            }
+          },
+          {
+            "resource": {
+              "resourceType": "SearchParameter",
+              "name": "count",
+              "code": "_count",
+              "base": ["CustomResource"],
+              "type": "special",
+              "expression": "#count"
+            }
+          }
+        ]
+      }
+      """
+        .trimIndent()
+  }
 }

@@ -120,6 +120,11 @@ class SyncBroadcasterTest : RobolectricTest() {
 
     Assert.assertEquals(resourceTypes, syncParam.keys.toTypedArray().sorted())
 
+    // The test application config sets remoteSyncPageSize to 100
+    val counts = syncParam.values.mapNotNull { it["_count"] }
+    Assert.assertTrue(counts.isNotEmpty())
+    counts.forEach { Assert.assertEquals("100", it) }
+
     syncParam.keys
       .asSequence()
       .filter { it.isIn(ResourceType.Binary, ResourceType.StructureMap) }
